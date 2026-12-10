@@ -1,0 +1,60 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Runtime files
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Test and coverage output
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# Build output
+dist/
+build/
+out/
+
+# Cache and temporary files
+.cache/
+.tmp/
+temp/
+*.tmp
+
+# Local databases and data files
+.data/
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Optional local tooling files
+.nodemon/
