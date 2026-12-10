@@ -1,0 +1,118 @@
+{
+    "night":  "P-03",
+    "responses":  {
+                      "1":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "ACK",
+                                             "reason_codes":  [
+                                                                  "NONE"
+                                                              ],
+                                             "matched_rules":  [
+
+                                                               ],
+                                             "actions":  [
+
+                                                         ]
+                                         }
+                            },
+                      "2":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "ACK",
+                                             "reason_codes":  [
+                                                                  "NONE"
+                                                              ],
+                                             "matched_rules":  [
+
+                                                               ],
+                                             "actions":  [
+
+                                                         ]
+                                         }
+                            },
+                      "3":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "ACK",
+                                             "reason_codes":  [
+                                                                  "NONE"
+                                                              ],
+                                             "matched_rules":  [
+
+                                                               ],
+                                             "actions":  [
+
+                                                         ]
+                                         }
+                            },
+                      "4":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "ACK",
+                                             "reason_codes":  [
+                                                                  "NONE"
+                                                              ],
+                                             "matched_rules":  [
+
+                                                               ],
+                                             "actions":  [
+
+                                                         ]
+                                         }
+                            },
+                      "5":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "ACK",
+                                             "reason_codes":  [
+                                                                  "NONE"
+                                                              ],
+                                             "matched_rules":  [
+
+                                                               ],
+                                             "actions":  [
+
+                                                         ]
+                                         }
+                            },
+                      "6":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "HOLD",
+                                             "reason_codes":  [
+                                                                  "ACCOUNT_TAKEOVER"
+                                                              ],
+                                             "matched_rules":  [
+                                                                   "R-ATO-03"
+                                                               ],
+                                             "actions":  [
+
+                                                         ],
+                                             "balance_after":  65000,
+                                             "facts":  {
+                                                           "f.mins_since_sim_swap":  15,
+                                                           "counterparty.is_new":  true,
+                                                           "f.out_count_10m":  0,
+                                                           "f.failed_logins_45m":  2
+                                                       },
+                                             "explanation":  "HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=15, counterparty.is_new=true, f.out_count_10m=0, f.failed_logins_45m=2."
+                                         }
+                            },
+                      "7":  {
+                                "status":  200,
+                                "body":  {
+                                             "decision":  "ACK",
+                                             "reason_codes":  [
+                                                                  "NONE"
+                                                              ],
+                                             "matched_rules":  [
+
+                                                               ],
+                                             "actions":  [
+
+                                                         ]
+                                         }
+                            }
+                  }
+}
