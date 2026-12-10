@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const env = require('../src/config/env');
+import env from '../src/config/env.js';
 
 function mask(value) {
   if (!value) return '(not set)';
