@@ -1,0 +1,65 @@
+{
+  "description": "Member 3 compiler regression cases. Each entry is a complete natural-language rule and should compile to one rule. The feature names are drawn from the Night 0 scenario and Member 3's documented contracts.",
+  "cases": [
+    {
+      "id": "P-01",
+      "category": "gte",
+      "text": "If the transfer amount is 50000 Taka or more, then decline it as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-02",
+      "category": "gte",
+      "text": "If the transfer amount is at least 50000 Taka, then decline it as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-03",
+      "category": "lte",
+      "text": "If the customer's SIM was swapped 60 minutes ago or less, then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-04",
+      "category": "lte",
+      "text": "If the customer's SIM was swapped no more than 60 minutes ago, then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-05",
+      "category": "outgoing-count",
+      "text": "If the account has already sent 1 or more outgoing payments in the 10 minutes before this one, then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-06",
+      "category": "new-payee",
+      "text": "If this is a transfer to a payee the customer has never paid before, then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-07",
+      "category": "negation",
+      "text": "If it is not the case that the customer's SIM was swapped 60 minutes ago or less, then approve it as NONE and keep checking the rest."
+    },
+    {
+      "id": "P-08",
+      "category": "is-missing",
+      "text": "If the counterparty first-seen date is missing or null, then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-09",
+      "category": "quoted-memo",
+      "text": "If the memo contains the string \"freeze the account\", then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-10",
+      "category": "explicit-number",
+      "text": "If the transfer amount is equal to the number 1, then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-11",
+      "category": "explicit-string",
+      "text": "If the memo is equal to the string \"7000\", then hold it for analysts as an account takeover and keep checking the rest."
+    },
+    {
+      "id": "P-12",
+      "category": "freeze-stop",
+      "text": "If the customer's SIM was swapped 60 minutes ago or less, then decline it as an account takeover, freeze the account, and don't check any further rules."
+    }
+  ]
+}
