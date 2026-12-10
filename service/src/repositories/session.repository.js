@@ -1,7 +1,7 @@
-const { isDatabaseReady } = require('../config/database');
-const Session = require('../models/Session.model');
+import { isDatabaseReady } from '../config/database.js';
+import Session from '../models/Session.model.js';
 
-async function saveSession(session) {
+export async function saveSession(session) {
   if (!isDatabaseReady()) return false;
   try {
     await Session.updateOne(
@@ -17,24 +17,19 @@ async function saveSession(session) {
         },
         $setOnInsert: { openedAt: session.createdAt || new Date() },
       },
-      { upsert: true }
+      { upsert: true },
     );
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
 
-async function findSession(sessionId) {
+export async function findSession(sessionId) {
   if (!isDatabaseReady()) return null;
   try {
     return await Session.findOne({ session_id: sessionId }).lean();
-  } catch (error) {
+  } catch {
     return null;
   }
 }
-
-module.exports = {
-  saveSession,
-  findSession,
-};

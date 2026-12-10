@@ -1,7 +1,7 @@
-const env = require('../config/env');
-const { incrementRateLimit } = require('../config/rateLimiter');
+import env from '../config/env.js';
+import { incrementRateLimit } from '../config/rateLimiter.js';
 
-function createRateLimitMiddleware(options = env) {
+export function createRateLimitMiddleware(options = env) {
   return async function rateLimitMiddleware(req, res, next) {
     if (!options.rateLimitEnabled) {
       return next();
@@ -12,12 +12,12 @@ function createRateLimitMiddleware(options = env) {
     try {
       const count = await incrementRateLimit(
         identifier,
-        options.rateLimitWindowMs || env.rateLimitWindowMs
+        options.rateLimitWindowMs || env.rateLimitWindowMs,
       );
       if (count > (options.rateLimitMax || env.rateLimitMax)) {
         return res.status(429).json({ error: 'RATE_LIMITED' });
       }
-    } catch (error) {
+    } catch {
       // Fail open: grading bursts must never be blocked by the limiter.
     }
 
@@ -25,7 +25,4 @@ function createRateLimitMiddleware(options = env) {
   };
 }
 
-module.exports = {
-  createRateLimitMiddleware,
-  rateLimitMiddleware: createRateLimitMiddleware(),
-};
+export const rateLimitMiddleware = createRateLimitMiddleware();

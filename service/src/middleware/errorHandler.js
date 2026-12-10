@@ -1,8 +1,8 @@
-function notFoundHandler(req, res) {
+export function notFoundHandler(req, res) {
   res.status(404).json({ error: 'NOT_FOUND' });
 }
 
-function errorHandler(error, req, res, next) {
+export function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
   }
@@ -24,8 +24,3 @@ function errorHandler(error, req, res, next) {
 
   return res.status(status).json({ error: code });
 }
-
-module.exports = {
-  notFoundHandler,
-  errorHandler,
-};

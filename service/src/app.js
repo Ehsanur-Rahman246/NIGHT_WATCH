@@ -1,9 +1,9 @@
-const express = require('express');
-const requestLogger = require('./middleware/requestLogger');
-const { rateLimitMiddleware } = require('./middleware/rateLimit.middleware');
-const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
-const healthRoutes = require('./routes/health.routes');
-const decideRoutes = require('./routes/decide.routes');
+import express from 'express';
+import requestLogger from './middleware/requestLogger.js';
+import { rateLimitMiddleware } from './middleware/rateLimit.middleware.js';
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import healthRoutes from './routes/health.routes.js';
+import decideRoutes from './routes/decide.routes.js';
 
 const app = express();
 
@@ -21,4 +21,4 @@ app.use('/decide', express.text({ type: '*/*', limit: '2mb' }), decideRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-module.exports = app;
+export default app;

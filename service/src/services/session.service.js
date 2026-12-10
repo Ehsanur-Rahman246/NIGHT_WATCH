@@ -1,6 +1,8 @@
-const { getSession, setSession, deleteSession } = require('../state/sessionState.store');
-const { clearBuffer } = require('../state/eventBuffer.store');
-const env = require('../config/env');
+import { getSession as getStoredSession, setSession, deleteSession } from '../state/sessionState.store.js';
+import { clearBuffer } from '../state/eventBuffer.store.js';
+import env from '../config/env.js';
+
+export { getStoredSession as getSession };
 
 function normalizeAccount(account) {
   const openingBalance = Number.isFinite(account.balance) ? account.balance : 0;
@@ -16,7 +18,7 @@ function normalizeAccount(account) {
   };
 }
 
-function createSessionFromStart(ev) {
+export function createSessionFromStart(ev) {
   const config = ev.config || {};
   const accounts = new Map();
   for (const account of config.accounts || []) {
@@ -51,32 +53,23 @@ function createSessionFromStart(ev) {
   return session;
 }
 
-function getAccount(session, accountId) {
+export function getAccount(session, accountId) {
   if (!session || !session.accounts) return null;
   return session.accounts.get(accountId) || null;
 }
 
-function allAccounts(session) {
+export function allAccounts(session) {
   if (!session || !session.accounts) return [];
   return Array.from(session.accounts.values());
 }
 
-function markSessionEnded(session) {
+export function markSessionEnded(session) {
   if (!session) return;
   session.status = 'ENDED';
   session.lastActivityAt = Date.now();
 }
 
-function removeSession(sessionId) {
+export function removeSession(sessionId) {
   clearBuffer(sessionId);
   return deleteSession(sessionId);
 }
-
-module.exports = {
-  getSession,
-  createSessionFromStart,
-  getAccount,
-  allAccounts,
-  markSessionEnded,
-  removeSession,
-};

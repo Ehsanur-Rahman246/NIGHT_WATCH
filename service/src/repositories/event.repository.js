@@ -1,7 +1,7 @@
-const { isDatabaseReady } = require('../config/database');
-const Event = require('../models/Event.model');
+import { isDatabaseReady } from '../config/database.js';
+import Event from '../models/Event.model.js';
 
-async function saveEvent(sessionId, event, payloadHash, status, body) {
+export async function saveEvent(sessionId, event, payloadHash, status, body) {
   if (!isDatabaseReady()) return false;
   try {
     await Event.updateOne(
@@ -16,24 +16,19 @@ async function saveEvent(sessionId, event, payloadHash, status, body) {
           response: body,
         },
       },
-      { upsert: true }
+      { upsert: true },
     );
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
 
-async function findEvent(sessionId, seq) {
+export async function findEvent(sessionId, seq) {
   if (!isDatabaseReady()) return null;
   try {
     return await Event.findOne({ session_id: sessionId, seq }).lean();
-  } catch (error) {
+  } catch {
     return null;
   }
 }
-
-module.exports = {
-  saveEvent,
-  findEvent,
-};

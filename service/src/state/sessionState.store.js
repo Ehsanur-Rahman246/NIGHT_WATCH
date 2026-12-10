@@ -1,35 +1,26 @@
 const sessions = new Map();
 
-function getSession(sessionId) {
+export function getSession(sessionId) {
   return sessions.get(sessionId) || null;
 }
 
-function hasSession(sessionId) {
+export function hasSession(sessionId) {
   return sessions.has(sessionId);
 }
 
-function setSession(session) {
+export function setSession(session) {
   sessions.set(session.session_id, session);
   return session;
 }
 
-function deleteSession(sessionId) {
+export function deleteSession(sessionId) {
   return sessions.delete(sessionId);
 }
 
-function allSessions() {
+export function allSessions() {
   return Array.from(sessions.values());
 }
 
-function resetSessionState() {
+export function resetSessionState() {
   sessions.clear();
 }
-
-module.exports = {
-  getSession,
-  hasSession,
-  setSession,
-  deleteSession,
-  allSessions,
-  resetSessionState,
-};

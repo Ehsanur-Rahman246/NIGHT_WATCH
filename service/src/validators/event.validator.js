@@ -1,4 +1,4 @@
-const {
+import {
   ENUMS,
   isPlainObject,
   isMissing,
@@ -8,9 +8,9 @@ const {
   isNonNegativeInteger,
   isValidDate,
   validateEnvelope,
-} = require('./envelope.validator');
-const { validateSessionStartConfig, validateRulesShape } = require('./sessionStart.validator');
-const { isMoneyEvent } = require('../constants/eventTypes');
+} from './envelope.validator.js';
+import { validateSessionStartConfig, validateRulesShape } from './sessionStart.validator.js';
+import { isMoneyEvent } from '../constants/eventTypes.js';
 
 function requireString(parent, key) {
   const value = parent[key];
@@ -61,7 +61,7 @@ function requireObject(parent, key) {
   return { value };
 }
 
-function validateCustomer(customer) {
+export function validateCustomer(customer) {
   if (!isPlainObject(customer)) return 'INVALID_FIELD';
   const fieldChecks = [
     requireString(customer, 'id'),
@@ -81,7 +81,7 @@ function validateCustomerField(ev) {
   return validateCustomer(result.value);
 }
 
-function validateCounterparty(counterparty) {
+export function validateCounterparty(counterparty) {
   if (!isPlainObject(counterparty)) return 'INVALID_FIELD';
 
   const accountError = requireString(counterparty, 'account_id');
@@ -99,7 +99,7 @@ function validateCounterparty(counterparty) {
   return null;
 }
 
-function validateBeneficiary(beneficiary) {
+export function validateBeneficiary(beneficiary) {
   if (!isPlainObject(beneficiary)) return 'INVALID_FIELD';
   const fieldChecks = [
     requireString(beneficiary, 'account_id'),
@@ -109,7 +109,7 @@ function validateBeneficiary(beneficiary) {
   return fieldChecks.find(Boolean) || null;
 }
 
-function validateMerchant(merchant) {
+export function validateMerchant(merchant) {
   if (!isPlainObject(merchant)) return 'INVALID_FIELD';
   const fieldChecks = [
     requireString(merchant, 'id'),
@@ -125,7 +125,7 @@ function validateNestedBlock(ev, key, validator) {
   return validator(result.value);
 }
 
-function validateEventByType(ev) {
+export function validateEventByType(ev) {
   switch (ev.type) {
     case 'SESSION_START':
       return validateSessionStartConfig(ev);
@@ -258,7 +258,7 @@ function validateEventByType(ev) {
   }
 }
 
-function validateEvent(body) {
+export function validateEvent(body) {
   const envelopeResult = validateEnvelope(body);
   if (envelopeResult.error) return { error: envelopeResult.error };
 
@@ -269,7 +269,7 @@ function validateEvent(body) {
   return { ev };
 }
 
-function accountExists(session, accountId) {
+export function accountExists(session, accountId) {
   if (!session) return false;
   if (session.accounts && typeof session.accounts.has === 'function') {
     return session.accounts.has(accountId);
@@ -278,7 +278,7 @@ function accountExists(session, accountId) {
   return accounts.some((account) => account.account_id === accountId);
 }
 
-function validateAccountReferences(ev, session) {
+export function validateAccountReferences(ev, session) {
   if (!isMoneyEvent(ev.type)) return null;
   if (!accountExists(session, ev.account_id)) return 'UNKNOWN_ACCOUNT';
 
@@ -288,14 +288,3 @@ function validateAccountReferences(ev, session) {
 
   return null;
 }
-
-module.exports = {
-  validateCustomer,
-  validateCounterparty,
-  validateBeneficiary,
-  validateMerchant,
-  validateEventByType,
-  validateEvent,
-  validateAccountReferences,
-  accountExists,
-};

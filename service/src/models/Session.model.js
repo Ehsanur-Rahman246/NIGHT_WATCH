@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const sessionSchema = new mongoose.Schema(
   {
@@ -10,7 +10,7 @@ const sessionSchema = new mongoose.Schema(
     openedAt: { type: Date, default: Date.now },
     lastActivityAt: { type: Date, default: Date.now },
   },
-  { versionKey: false, strict: false, collection: 'sessions' }
+  { versionKey: false, strict: false, collection: 'sessions' },
 );
 
-module.exports = mongoose.models.Session || mongoose.model('Session', sessionSchema);
+export default mongoose.models.Session || mongoose.model('Session', sessionSchema);

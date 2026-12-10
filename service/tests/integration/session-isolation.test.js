@@ -1,12 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createRequire } from 'node:module';
 import request from 'supertest';
 import eventFactory from '../helpers/eventFactory.js';
 
-const nodeRequire = createRequire(import.meta.url);
-const decisionService = nodeRequire('../../src/services/decision.service.js');
-const rulesetService = nodeRequire('../../src/services/ruleset.service.js');
+vi.mock('../../src/services/decision.service.js', () => ({
+  processEventInSequence: vi.fn(),
+}));
+vi.mock('../../src/services/ruleset.service.js', () => ({
+  compileAndPrepareRuleset: vi.fn(),
+  compileRuleset: vi.fn(),
+  applyCompiledRuleset: vi.fn(),
+}));
 
+import * as decisionService from '../../src/services/decision.service.js';
+import * as rulesetService from '../../src/services/ruleset.service.js';
 import app from '../../src/app.js';
 import { resetSequencingState } from '../../src/services/sequencing.service.js';
 
@@ -18,13 +24,14 @@ function postEvent(event) {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   resetSequencingState();
-  rulesetService.compileAndPrepareRuleset = vi.fn(async (raw) => ({
+  rulesetService.compileAndPrepareRuleset.mockImplementation(async (raw) => ({
     ok: true,
     ruleset: { version: raw.version, default: raw.default, rules: [] },
     errors: [],
   }));
-  decisionService.processEventInSequence = vi.fn(async (session, ev) => {
+  decisionService.processEventInSequence.mockImplementation(async (session, ev) => {
     const account = session.accounts.get(ev.account_id);
     account.availableBalance -= ev.amount;
     account.ledgerBalance -= ev.amount;
@@ -58,20 +65,20 @@ describe('session isolation', () => {
     await postEvent(startB).expect(200);
 
     const a2 = await postEvent(
-      eventFactory.transfer({ session_id: 'S-A', seq: 2, amount: 100 })
+      eventFactory.transfer({ session_id: 'S-A', seq: 2, amount: 100 }),
     );
     const b2 = await postEvent(
-      eventFactory.transfer({ session_id: 'S-B', seq: 2, amount: 200 })
+      eventFactory.transfer({ session_id: 'S-B', seq: 2, amount: 200 }),
     );
 
     expect(a2.body.balance_after).toBe(900);
     expect(b2.body.balance_after).toBe(4800);
 
     const a3 = await postEvent(
-      eventFactory.transfer({ session_id: 'S-A', seq: 3, amount: 50 })
+      eventFactory.transfer({ session_id: 'S-A', seq: 3, amount: 50 }),
     );
     const b3 = await postEvent(
-      eventFactory.transfer({ session_id: 'S-B', seq: 3, amount: 300 })
+      eventFactory.transfer({ session_id: 'S-B', seq: 3, amount: 300 }),
     );
 
     expect(a3.body.balance_after).toBe(850);
@@ -80,11 +87,14 @@ describe('session isolation', () => {
 
   it('never falls back to another session for an unknown session id', async () => {
     await postEvent(
-      eventFactory.sessionStart({ session_id: 'S-KNOWN', accounts: [{ account_id: 'A-1', customer_id: 'C-1', balance: 1000 }] })
+      eventFactory.sessionStart({
+        session_id: 'S-KNOWN',
+        accounts: [{ account_id: 'A-1', customer_id: 'C-1', balance: 1000 }],
+      }),
     ).expect(200);
 
     const unknown = await postEvent(
-      eventFactory.transfer({ session_id: 'S-UNKNOWN', seq: 2, amount: 100 })
+      eventFactory.transfer({ session_id: 'S-UNKNOWN', seq: 2, amount: 100 }),
     );
     expect(unknown.status).toBe(400);
     expect(unknown.body).toEqual({ error: 'UNKNOWN_SESSION' });

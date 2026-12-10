@@ -302,7 +302,7 @@ export function identifyFact(phrase) {
   if (/\bpayee(?:'s)?\s+account\b|\bcounterparty\s+account\b/.test(p)) return 'event.counterparty.account_id';
   if (/\bpayee(?:'s)?\s+bank\b/.test(p)) return 'event.counterparty.bank';
   if (/\bpayee(?:'s)?\s+name\b/.test(p)) return 'event.counterparty.name';
-  if (/\bfirst\s+seen\s+date\b|\bdate\b.*\bfirst\s+paid\b/.test(p)) return 'event.counterparty.first_seen';
+  if (/\bfirst[-\s]seen\s+date\b|\bdate\b.*\bfirst\s+paid\b/.test(p)) return 'event.counterparty.first_seen';
   if (/\bbeneficiary(?:'s)?\s+account\b|\bsaved\s+payee(?:'s)?\s+account\b/.test(p)) return 'event.beneficiary.account_id';
   if (/\bbeneficiary(?:'s)?\s+bank\b|\bsaved\s+payee(?:'s)?\s+bank\b/.test(p)) return 'event.beneficiary.bank';
   if (/\bbeneficiary(?:'s)?\s+name\b|\bsaved\s+payee(?:'s)?\s+name\b/.test(p)) return 'event.beneficiary.name';
@@ -345,7 +345,7 @@ export function matchLeafPhrase(rawClause, literals, ruleId = null) {
     return { fact: identifyFact(missingMatch[1]), op: 'is_missing', value: null };
   }
 
-  // 2) contains_any: "<fact> contains any of these, ignoring case: <list>"
+  // 2) contains_any: "<fact> contains any of these, ignoring case: <list>" or "<fact> contains (the string) <__Q__>"
   const containsMatch =
     /^(.+?)\s+contains\s+any\s+of\s+(?:these|the\s+following)(?:\s*,\s*ignoring\s+case)?\s*:?\s*(.+)$/i.exec(
       clause,
@@ -354,6 +354,14 @@ export function matchLeafPhrase(rawClause, literals, ruleId = null) {
     const fact = identifyFact(containsMatch[1]);
     const list = parseValueList(containsMatch[2], literals, fact).map((v) => String(v));
     return { fact, op: 'contains_any', value: list };
+  }
+
+  const containsSingleMatch =
+    /^(.+?)\s+contains\s+(?:the\s+string\s+)?(__Q\d+__)$/i.exec(clause);
+  if (containsSingleMatch) {
+    const fact = identifyFact(containsSingleMatch[1]);
+    const val = resolveLiteralPlaceholder(containsSingleMatch[2], literals);
+    return { fact, op: 'contains_any', value: [String(val)] };
   }
 
   // 3) in / not_in: "<fact> is (one|none) of [these]: <list>"
@@ -474,7 +482,7 @@ export function matchLeafPhrase(rawClause, literals, ruleId = null) {
   }
 
   // 7) Shorthand natural phrases from §1.7 & §2
-  if (/^(?:it(?:'s|\s+is)\s+a\s+transfer\s+to\s+a\s+payee\s+(?:they|this\s+customer)\s+(?:have|has)\s+never\s+paid\s+before|(?:the\s+)?payee\s+is\s+new)$/i.test(clause)) {
+  if (/^(?:(?:it(?:'s|\s+is)|this\s+is)\s+a\s+transfer\s+to\s+a\s+payee\s+(?:they|the\s+customer|this\s+customer)\s+(?:have|has)\s+never\s+paid\s+before|(?:the\s+)?payee\s+is\s+new)$/i.test(clause)) {
     return { fact: 'counterparty.is_new', op: 'eq', value: true };
   }
   if (/^(?:the\s+)?payee\s+is\s+not\s+new$/i.test(clause)) {

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const holdSchema = new mongoose.Schema(
   {
@@ -12,9 +12,9 @@ const holdSchema = new mongoose.Schema(
     created_ts: { type: String },
     resolved_ts: { type: String },
   },
-  { versionKey: false, strict: false, collection: 'holds' }
+  { versionKey: false, strict: false, collection: 'holds' },
 );
 
 holdSchema.index({ session_id: 1, ref_seq: 1 }, { unique: true });
 
-module.exports = mongoose.models.Hold || mongoose.model('Hold', holdSchema);
+export default mongoose.models.Hold || mongoose.model('Hold', holdSchema);

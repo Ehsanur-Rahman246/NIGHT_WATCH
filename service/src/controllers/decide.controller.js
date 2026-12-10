@@ -1,6 +1,6 @@
-const { handleEvent } = require('../services/event.service');
+import { handleEvent } from '../services/event.service.js';
 
-async function decide(req, res) {
+export async function decide(req, res) {
   try {
     const raw = req.body === undefined || req.body === null ? '' : req.body;
     const [status, body] = await handleEvent(raw);
@@ -10,7 +10,3 @@ async function decide(req, res) {
     return res.status(500).json({ error: 'INTERNAL_ERROR' });
   }
 }
-
-module.exports = {
-  decide,
-};

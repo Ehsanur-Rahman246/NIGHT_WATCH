@@ -1,6 +1,10 @@
 #!/usr/bin/env node
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const fixturePath = path.resolve(__dirname, '../tests/fixtures/events/night0.json');
 
@@ -25,7 +29,7 @@ async function requestJson(url, options = {}, timeoutMs = 12000) {
   let body;
   try {
     body = JSON.parse(text);
-  } catch (error) {
+  } catch {
     body = { __nonJson: text.slice(0, 200) };
   }
   return { status: response.status, body };

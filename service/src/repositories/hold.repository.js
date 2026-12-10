@@ -1,7 +1,7 @@
-const { isDatabaseReady } = require('../config/database');
-const Hold = require('../models/Hold.model');
+import { isDatabaseReady } from '../config/database.js';
+import Hold from '../models/Hold.model.js';
 
-async function saveHold(sessionId, hold) {
+export async function saveHold(sessionId, hold) {
   if (!isDatabaseReady()) return false;
   try {
     await Hold.updateOne(
@@ -17,15 +17,15 @@ async function saveHold(sessionId, hold) {
           resolved_ts: hold.resolved_ts,
         },
       },
-      { upsert: true }
+      { upsert: true },
     );
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
 
-async function saveHolds(sessionId, holds) {
+export async function saveHolds(sessionId, holds) {
   if (!isDatabaseReady() || !holds) return false;
   try {
     const operations = Array.from(holds.values ? holds.values() : holds).map((hold) => ({
@@ -48,12 +48,7 @@ async function saveHolds(sessionId, holds) {
     if (operations.length === 0) return true;
     await Hold.bulkWrite(operations, { ordered: false });
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
-
-module.exports = {
-  saveHold,
-  saveHolds,
-};
