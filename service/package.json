@@ -4,7 +4,7 @@
   "private": true,
   "description": "Night Watch real-time banking rule engine API",
   "main": "src/server.js",
-  "type": "commonjs",
+  "type": "module",
   "engines": {
     "node": ">=18"
   },
@@ -17,7 +17,8 @@
     "check:env": "node scripts/check-env.js",
     "compile:check": "node scripts/compile-check.js",
     "replay": "node scripts/replay-night0.js",
-    "stress": "node scripts/stress.js"
+    "stress": "node scripts/stress.js",
+    "build": "npm install"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.2.4",
