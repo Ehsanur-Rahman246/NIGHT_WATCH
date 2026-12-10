@@ -1,11 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createRequire } from 'node:module';
 import request from 'supertest';
 import eventFactory from '../helpers/eventFactory.js';
 
-const nodeRequire = createRequire(import.meta.url);
-const decisionService = nodeRequire('../../src/services/decision.service.js');
-const rulesetService = nodeRequire('../../src/services/ruleset.service.js');
+vi.mock('../../src/services/decision.service.js', () => ({
+  processEventInSequence: vi.fn(),
+}));
+vi.mock('../../src/services/ruleset.service.js', () => ({
+  compileAndPrepareRuleset: vi.fn(),
+  compileRuleset: vi.fn(),
+  applyCompiledRuleset: vi.fn(),
+}));
+
+import * as decisionService from '../../src/services/decision.service.js';
+import * as rulesetService from '../../src/services/ruleset.service.js';
+import app from '../../src/app.js';
+import { resetSequencingState } from '../../src/services/sequencing.service.js';
 
 const ACK = {
   decision: 'ACK',
@@ -13,9 +22,6 @@ const ACK = {
   matched_rules: [],
   actions: [],
 };
-
-import app from '../../src/app.js';
-import { resetSequencingState } from '../../src/services/sequencing.service.js';
 
 function postEvent(event) {
   return request(app)
@@ -29,9 +35,10 @@ function postRaw(raw) {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   resetSequencingState();
-  decisionService.processEventInSequence = vi.fn(async () => [200, ACK]);
-  rulesetService.compileAndPrepareRuleset = vi.fn(async (raw) => ({
+  decisionService.processEventInSequence.mockImplementation(async () => [200, ACK]);
+  rulesetService.compileAndPrepareRuleset.mockImplementation(async (raw) => ({
     ok: true,
     ruleset: { version: raw.version, default: raw.default, rules: [] },
     errors: [],

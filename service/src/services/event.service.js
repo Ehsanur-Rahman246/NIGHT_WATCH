@@ -1,17 +1,18 @@
-const { validateEvent, validateAccountReferences } = require('../validators/event.validator');
-const { getSession } = require('./session.service');
-const { getStoredResponse } = require('./idempotency.service');
-const { getBuffered } = require('../state/eventBuffer.store');
-const { receiveEvent } = require('./sequencing.service');
-const { stableHash } = require('../utils/stableHash');
-const { buildErrorResponse } = require('../utils/responseFactory');
-const env = require('../config/env');
+import { validateEvent, validateAccountReferences } from '../validators/event.validator.js';
+import { getSession } from './session.service.js';
+import { getStoredResponse } from './idempotency.service.js';
+import { getBuffered } from '../state/eventBuffer.store.js';
+import { receiveEvent } from './sequencing.service.js';
+import { stableHash } from '../utils/stableHash.js';
+import { buildErrorResponse } from '../utils/responseFactory.js';
+import { compileAndPrepareRuleset } from './ruleset.service.js';
+import env from '../config/env.js';
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function parseRawBody(rawText) {
+export function parseRawBody(rawText) {
   if (isPlainObject(rawText)) {
     return { body: rawText };
   }
@@ -31,27 +32,18 @@ function parseRawBody(rawText) {
       return { error: 'MALFORMED_JSON' };
     }
     return { body: parsed };
-  } catch (error) {
+  } catch {
     return { error: 'MALFORMED_JSON' };
   }
 }
 
-function compileRuleset(rawRuleset) {
-  let rulesetService;
-  try {
-    rulesetService = require('./ruleset.service');
-  } catch (error) {
-    return Promise.resolve({ ok: false, ruleset: null, errors: [error.message] });
-  }
-
-  if (typeof rulesetService.compileAndPrepareRuleset !== 'function') {
+export function compileRuleset(rawRuleset) {
+  if (typeof compileAndPrepareRuleset !== 'function') {
     return Promise.resolve({ ok: false, ruleset: null, errors: ['NO_COMPILER'] });
   }
 
   try {
-    const compilePromise = Promise.resolve(
-      rulesetService.compileAndPrepareRuleset(rawRuleset)
-    ).catch((error) => ({
+    const compilePromise = Promise.resolve(compileAndPrepareRuleset(rawRuleset)).catch((error) => ({
       ok: false,
       ruleset: null,
       errors: [error && error.message ? error.message : String(error)],
@@ -61,7 +53,7 @@ function compileRuleset(rawRuleset) {
     const timeoutPromise = new Promise((resolve) => {
       timer = setTimeout(
         () => resolve({ ok: false, ruleset: null, errors: ['COMPILE_TIMEOUT'] }),
-        env.compileTimeoutMs
+        env.compileTimeoutMs,
       );
       if (typeof timer.unref === 'function') timer.unref();
     });
@@ -100,7 +92,7 @@ function earlyDuplicateCheck(body) {
   return null;
 }
 
-async function handleEvent(rawText) {
+export async function handleEvent(rawText) {
   try {
     const parsed = parseRawBody(rawText);
     if (parsed.error) {
@@ -143,9 +135,3 @@ async function handleEvent(rawText) {
     return [500, buildErrorResponse('INTERNAL_ERROR')];
   }
 }
-
-module.exports = {
-  handleEvent,
-  parseRawBody,
-  compileRuleset,
-};

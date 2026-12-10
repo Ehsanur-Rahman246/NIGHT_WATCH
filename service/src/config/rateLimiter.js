@@ -1,5 +1,5 @@
-const env = require('./env');
-const { isRedisConfigured, redisCommand } = require('./redis');
+import env from './env.js';
+import { isRedisConfigured, redisCommand } from './redis.js';
 
 const memoryWindows = new Map();
 
@@ -22,7 +22,7 @@ function incrementMemory(key, windowMs, now) {
   return existing.count;
 }
 
-async function incrementRateLimit(key, windowMs = env.rateLimitWindowMs, now = Date.now()) {
+export async function incrementRateLimit(key, windowMs = env.rateLimitWindowMs, now = Date.now()) {
   const bucket = Math.floor(now / windowMs);
   const bucketedKey = `nightwatch:rl:${bucket}:${key}`;
 
@@ -41,11 +41,6 @@ async function incrementRateLimit(key, windowMs = env.rateLimitWindowMs, now = D
   return incrementMemory(bucketedKey, windowMs, now);
 }
 
-function resetRateLimiterMemory() {
+export function resetRateLimiterMemory() {
   memoryWindows.clear();
 }
-
-module.exports = {
-  incrementRateLimit,
-  resetRateLimiterMemory,
-};

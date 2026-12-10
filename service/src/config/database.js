@@ -1,9 +1,9 @@
-const mongoose = require('mongoose');
-const env = require('./env');
+import mongoose from 'mongoose';
+import env from './env.js';
 
 let lastError = null;
 
-async function connectDatabase(uri = env.mongoUri) {
+export async function connectDatabase(uri = env.mongoUri) {
   if (!uri) {
     return false;
   }
@@ -26,19 +26,16 @@ async function connectDatabase(uri = env.mongoUri) {
   }
 }
 
-function isDatabaseReady() {
+export function isDatabaseReady() {
   return mongoose.connection.readyState === 1;
 }
 
-async function disconnectDatabase() {
+export async function disconnectDatabase() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect().catch(() => {});
   }
 }
 
-module.exports = {
-  connectDatabase,
-  isDatabaseReady,
-  disconnectDatabase,
-  getLastError: () => lastError,
-};
+export function getLastError() {
+  return lastError;
+}

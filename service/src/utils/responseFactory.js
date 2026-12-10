@@ -1,6 +1,6 @@
-const { statusForError } = require('../constants/errorCodes');
+import { statusForError } from '../constants/errorCodes.js';
 
-function buildAckResponse() {
+export function buildAckResponse() {
   return {
     decision: 'ACK',
     reason_codes: ['NONE'],
@@ -9,7 +9,7 @@ function buildAckResponse() {
   };
 }
 
-function buildErrorResponse(code) {
+export function buildErrorResponse(code) {
   return { error: code };
 }
 
@@ -31,7 +31,7 @@ function normalizeMoneyArguments(args) {
   return { decision, reasonCodes, matchedRules, actions, balanceAfter, facts, explanation };
 }
 
-function buildMoneyResponse(...args) {
+export function buildMoneyResponse(...args) {
   const {
     decision,
     reasonCodes,
@@ -62,13 +62,6 @@ function buildMoneyResponse(...args) {
   return response;
 }
 
-function errorResponsePair(code) {
+export function errorResponsePair(code) {
   return [statusForError(code), buildErrorResponse(code)];
 }
-
-module.exports = {
-  buildAckResponse,
-  buildErrorResponse,
-  buildMoneyResponse,
-  errorResponsePair,
-};

@@ -7,7 +7,7 @@
 // - Booleans are never numbers; strings are case-sensitive (except contains_any NFC + lowercase).
 
 const isPresent = (v) => v !== null && v !== undefined;
-const isFiniteNumber = (v) => typeof v === 'number' && Number.isFinite(v);
+const isWholeNumber = (v) => typeof v === 'number' && Number.isInteger(v);
 const normContains = (s) => s.normalize('NFC').toLowerCase();
 
 /** Evaluate a single leaf comparison: factVal <op> targetVal. */
@@ -30,16 +30,16 @@ export function evaluateOperator(factVal, op, targetVal) {
       return isPresent(targetVal) && typeof factVal === typeof targetVal && factVal !== targetVal;
 
     case 'gt':
-      return isFiniteNumber(factVal) && isFiniteNumber(targetVal) && factVal > targetVal;
+      return isWholeNumber(factVal) && isWholeNumber(targetVal) && factVal > targetVal;
 
     case 'gte':
-      return isFiniteNumber(factVal) && isFiniteNumber(targetVal) && factVal >= targetVal;
+      return isWholeNumber(factVal) && isWholeNumber(targetVal) && factVal >= targetVal;
 
     case 'lt':
-      return isFiniteNumber(factVal) && isFiniteNumber(targetVal) && factVal < targetVal;
+      return isWholeNumber(factVal) && isWholeNumber(targetVal) && factVal < targetVal;
 
     case 'lte':
-      return isFiniteNumber(factVal) && isFiniteNumber(targetVal) && factVal <= targetVal;
+      return isWholeNumber(factVal) && isWholeNumber(targetVal) && factVal <= targetVal;
 
     case 'in':
       if (!Array.isArray(targetVal)) return false;

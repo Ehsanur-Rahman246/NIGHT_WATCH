@@ -4,7 +4,7 @@
   "private": true,
   "description": "Night Watch real-time banking rule engine API",
   "main": "src/server.js",
-  "type": "commonjs",
+  "type": "module",
   "engines": {
     "node": ">=18"
   },

@@ -1,6 +1,6 @@
-const TS = '2026-12-10T22:30:00+06:00';
+export const TS = '2026-12-10T22:30:00+06:00';
 
-const CUSTOMER = Object.freeze({
+export const CUSTOMER = Object.freeze({
   id: 'C-1',
   segment: 'SALARIED',
   age_band: '26-35',
@@ -10,7 +10,7 @@ const CUSTOMER = Object.freeze({
   last_active_days: 1,
 });
 
-function envelope(sessionId, seq, type, extra) {
+export function envelope(sessionId, seq, type, extra) {
   return {
     session_id: sessionId,
     seq,
@@ -21,7 +21,7 @@ function envelope(sessionId, seq, type, extra) {
   };
 }
 
-function defaultRules() {
+export function defaultRules() {
   return {
     version: 'R-1',
     default: { decision: 'APPROVE', reason: 'NONE' },
@@ -36,7 +36,7 @@ function defaultRules() {
   };
 }
 
-function sessionStart(options = {}) {
+export function sessionStart(options = {}) {
   const sessionId = options.session_id || 'S-TEST';
   const seq = options.seq || 1;
   return envelope(sessionId, seq, 'SESSION_START', {
@@ -53,7 +53,7 @@ function sessionStart(options = {}) {
   });
 }
 
-function login(options = {}) {
+export function login(options = {}) {
   return envelope(options.session_id || 'S-TEST', options.seq || 2, 'LOGIN', {
     customer: options.customer || CUSTOMER,
     device_id: options.device_id || 'D-1',
@@ -62,7 +62,7 @@ function login(options = {}) {
   });
 }
 
-function transfer(options = {}) {
+export function transfer(options = {}) {
   return envelope(options.session_id || 'S-TEST', options.seq || 2, 'TRANSFER', {
     customer: options.customer || CUSTOMER,
     account_id: options.account_id || 'A-1',
@@ -80,17 +80,17 @@ function transfer(options = {}) {
   });
 }
 
-function rulesUpdate(options = {}) {
+export function rulesUpdate(options = {}) {
   return envelope(options.session_id || 'S-TEST', options.seq || 3, 'RULES_UPDATE', {
     rules: options.rules || defaultRules(),
   });
 }
 
-function sessionEnd(options = {}) {
+export function sessionEnd(options = {}) {
   return envelope(options.session_id || 'S-TEST', options.seq || 99, 'SESSION_END', {});
 }
 
-module.exports = {
+export default {
   TS,
   CUSTOMER,
   envelope,

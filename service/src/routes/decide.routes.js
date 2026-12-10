@@ -1,8 +1,8 @@
-const express = require('express');
-const { decide } = require('../controllers/decide.controller');
+import express from 'express';
+import { decide } from '../controllers/decide.controller.js';
 
 const router = express.Router();
 
 router.post('/', decide);
 
-module.exports = router;
+export default router;

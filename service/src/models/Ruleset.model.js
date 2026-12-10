@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const rulesetSchema = new mongoose.Schema(
   {
@@ -9,9 +9,9 @@ const rulesetSchema = new mongoose.Schema(
     active: { type: Boolean, default: true },
     applied_at: { type: Date, default: Date.now },
   },
-  { versionKey: false, strict: false, collection: 'rulesets' }
+  { versionKey: false, strict: false, collection: 'rulesets' },
 );
 
 rulesetSchema.index({ session_id: 1, applied_at: -1 });
 
-module.exports = mongoose.models.Ruleset || mongoose.model('Ruleset', rulesetSchema);
+export default mongoose.models.Ruleset || mongoose.model('Ruleset', rulesetSchema);

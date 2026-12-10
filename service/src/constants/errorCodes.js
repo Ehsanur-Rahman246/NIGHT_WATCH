@@ -1,4 +1,4 @@
-const ERROR_CODES = Object.freeze({
+export const ERROR_CODES = Object.freeze({
   MALFORMED_JSON: 'MALFORMED_JSON',
   MISSING_FIELD: 'MISSING_FIELD',
   INVALID_FIELD: 'INVALID_FIELD',
@@ -10,7 +10,7 @@ const ERROR_CODES = Object.freeze({
   COMPILATION_FAILED: 'COMPILATION_FAILED',
 });
 
-const ERROR_STATUS = Object.freeze({
+export const ERROR_STATUS = Object.freeze({
   MALFORMED_JSON: 400,
   MISSING_FIELD: 400,
   INVALID_FIELD: 400,
@@ -22,12 +22,6 @@ const ERROR_STATUS = Object.freeze({
   COMPILATION_FAILED: 422,
 });
 
-function statusForError(code) {
+export function statusForError(code) {
   return ERROR_STATUS[code] || 500;
 }
-
-module.exports = {
-  ERROR_CODES,
-  ERROR_STATUS,
-  statusForError,
-};

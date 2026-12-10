@@ -1,6 +1,10 @@
 #!/usr/bin/env node
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const fixturePath = path.resolve(__dirname, '../tests/fixtures/events/night0.json');
 const expectedPath = path.resolve(__dirname, '../tests/fixtures/expected/night0.expected.json');
@@ -45,7 +49,7 @@ async function requestJson(url, options = {}, timeoutMs = 12000) {
   let body;
   try {
     body = JSON.parse(text);
-  } catch (error) {
+  } catch {
     body = { __nonJson: text.slice(0, 200) };
   }
   return { status: response.status, body };
@@ -70,7 +74,7 @@ function buildSendOrder(data) {
     const group = deliveries.filter(
       (candidate) =>
         candidate.wave === delivery.wave &&
-        (candidate.block || 0) === (delivery.block || 0)
+        (candidate.block || 0) === (delivery.block || 0),
     );
 
     const wave = waves.find((candidate) => candidate.kind === delivery.wave);
@@ -145,9 +149,7 @@ async function main() {
         canonicalJson(comparableBody(expectedEntry.body));
 
       if (statusOk && bodyOk) {
-        console.log(
-          `  seq ${seq} ${delivery.event.type} -> ${actual.status} OK`
-        );
+        console.log(`  seq ${seq} ${delivery.event.type} -> ${actual.status} OK`);
       } else {
         failures += 1;
         console.error(`  seq ${seq} ${delivery.event.type} -> MISMATCH`);

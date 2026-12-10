@@ -1,9 +1,9 @@
-const { isKnownEventType } = require('../constants/eventTypes');
+import { isKnownEventType } from '../constants/eventTypes.js';
 
 const TIMESTAMP_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\+06:00$/;
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const ENUMS = Object.freeze({
+export const ENUMS = Object.freeze({
   segment: new Set(['STUDENT', 'SALARIED', 'BUSINESS', 'ELDERLY', 'EXPAT_FAMILY', 'GENERAL']),
   ageBand: new Set(['18-25', '26-35', '36-45', '46-59', '60+']),
   rail: new Set(['NPSB', 'BEFTN', 'RTGS', 'INTERNAL']),
@@ -20,35 +20,35 @@ const ENUMS = Object.freeze({
   ]),
 });
 
-function isPlainObject(value) {
+export function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isMissing(value) {
+export function isMissing(value) {
   return value === undefined || value === null;
 }
 
-function isString(value) {
+export function isString(value) {
   return typeof value === 'string';
 }
 
-function isBoolean(value) {
+export function isBoolean(value) {
   return typeof value === 'boolean';
 }
 
-function isInteger(value) {
+export function isInteger(value) {
   return typeof value === 'number' && Number.isInteger(value);
 }
 
-function isPositiveInteger(value) {
+export function isPositiveInteger(value) {
   return isInteger(value) && value > 0;
 }
 
-function isNonNegativeInteger(value) {
+export function isNonNegativeInteger(value) {
   return isInteger(value) && value >= 0;
 }
 
-function isValidTimestamp(value) {
+export function isValidTimestamp(value) {
   if (typeof value !== 'string') return false;
   const match = TIMESTAMP_PATTERN.exec(value);
   if (!match) return false;
@@ -74,7 +74,7 @@ function isValidTimestamp(value) {
   );
 }
 
-function isValidDate(value) {
+export function isValidDate(value) {
   if (typeof value !== 'string') return false;
   const match = DATE_PATTERN.exec(value);
   if (!match) return false;
@@ -92,7 +92,7 @@ function isValidDate(value) {
   );
 }
 
-function validateEnvelope(body) {
+export function validateEnvelope(body) {
   if (!isPlainObject(body)) {
     return { error: 'MALFORMED_JSON' };
   }
@@ -115,17 +115,3 @@ function validateEnvelope(body) {
 
   return { ev: body };
 }
-
-module.exports = {
-  ENUMS,
-  isPlainObject,
-  isMissing,
-  isString,
-  isBoolean,
-  isInteger,
-  isPositiveInteger,
-  isNonNegativeInteger,
-  isValidTimestamp,
-  isValidDate,
-  validateEnvelope,
-};

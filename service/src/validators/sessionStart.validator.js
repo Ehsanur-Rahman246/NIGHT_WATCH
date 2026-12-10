@@ -1,4 +1,4 @@
-const {
+import {
   ENUMS,
   isPlainObject,
   isMissing,
@@ -7,9 +7,9 @@ const {
   isInteger,
   isNonNegativeInteger,
   isValidTimestamp,
-} = require('./envelope.validator');
+} from './envelope.validator.js';
 
-function validateRulesShape(rules) {
+export function validateRulesShape(rules) {
   if (isMissing(rules)) return 'MISSING_FIELD';
   if (!isPlainObject(rules)) return 'INVALID_FIELD';
 
@@ -45,7 +45,7 @@ function validateRulesShape(rules) {
   return null;
 }
 
-function validateAccountConfig(account) {
+export function validateAccountConfig(account) {
   if (!isPlainObject(account)) return 'INVALID_FIELD';
   if (isMissing(account.account_id)) return 'MISSING_FIELD';
   if (!isString(account.account_id)) return 'INVALID_FIELD';
@@ -56,7 +56,7 @@ function validateAccountConfig(account) {
   return null;
 }
 
-function validateSessionStartConfig(ev) {
+export function validateSessionStartConfig(ev) {
   if (isMissing(ev.config)) return 'MISSING_FIELD';
   if (!isPlainObject(ev.config)) return 'INVALID_FIELD';
 
@@ -83,9 +83,3 @@ function validateSessionStartConfig(ev) {
 
   return validateRulesShape(config.rules);
 }
-
-module.exports = {
-  validateRulesShape,
-  validateAccountConfig,
-  validateSessionStartConfig,
-};

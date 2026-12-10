@@ -1,6 +1,6 @@
-const app = require('./app');
-const env = require('./config/env');
-const { connectDatabase, disconnectDatabase } = require('./config/database');
+import app from './app.js';
+import env from './config/env.js';
+import { connectDatabase, disconnectDatabase } from './config/database.js';
 
 const server = app.listen(env.port, '0.0.0.0', () => {
   console.log(`[night-watch] listening on port ${env.port} (${env.nodeEnv})`);

@@ -1,6 +1,6 @@
 const tails = new Map();
 
-async function withLock(key, task) {
+export async function withLock(key, task) {
   const previous = tails.get(key) || Promise.resolve();
 
   let release;
@@ -22,11 +22,6 @@ async function withLock(key, task) {
   }
 }
 
-function resetLocks() {
+export function resetLocks() {
   tails.clear();
 }
-
-module.exports = {
-  withLock,
-  resetLocks,
-};

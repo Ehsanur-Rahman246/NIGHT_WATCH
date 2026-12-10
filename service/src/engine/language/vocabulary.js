@@ -5,7 +5,7 @@
 
 export const DECISION_PHRASES = Object.freeze([
   { re: /\bdecline(?:\s+it)?\b/i, value: 'DECLINE' },
-  { re: /\bhold(?:\s+it)?(?:\s+for\s+the\s+analysts)?\b/i, value: 'HOLD' },
+  { re: /\bhold(?:\s+it)?(?:\s+for\s+(?:the\s+)?analysts)?\b/i, value: 'HOLD' },
   { re: /\bapprove(?:\s+it)?\b/i, value: 'APPROVE' },
 ]);
 
@@ -15,7 +15,7 @@ export const REASON_PHRASES = Object.freeze([
   { re: /\bas\s+(?:a\s+)?social\s+engineering\s+scam\b/i, value: 'SOCIAL_ENGINEERING_SCAM' },
   { re: /\bas\s+(?:a\s+)?card\s+testing\b/i, value: 'CARD_TESTING' },
   { re: /\bas\s+(?:a\s+)?dormant\s+reactivation\b/i, value: 'DORMANT_REACTIVATION' },
-  { re: /\bwith\s+no\s+fraud\s+reason\b/i, value: 'NONE' },
+  { re: /\b(?:with\s+no\s+fraud\s+reason|as\s+none)\b/i, value: 'NONE' },
 ]);
 
 export const EVENT_TYPE_PLAIN = Object.freeze([

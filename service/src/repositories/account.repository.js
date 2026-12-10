@@ -1,7 +1,7 @@
-const { isDatabaseReady } = require('../config/database');
-const Account = require('../models/Account.model');
+import { isDatabaseReady } from '../config/database.js';
+import Account from '../models/Account.model.js';
 
-async function saveAccount(sessionId, account) {
+export async function saveAccount(sessionId, account) {
   if (!isDatabaseReady()) return false;
   try {
     await Account.updateOne(
@@ -16,15 +16,15 @@ async function saveAccount(sessionId, account) {
           frozen: Boolean(account.frozen),
         },
       },
-      { upsert: true }
+      { upsert: true },
     );
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
 
-async function saveAccounts(sessionId, accounts) {
+export async function saveAccounts(sessionId, accounts) {
   if (!isDatabaseReady() || !accounts) return false;
   try {
     const operations = Array.from(accounts.values ? accounts.values() : accounts).map((account) => ({
@@ -46,12 +46,7 @@ async function saveAccounts(sessionId, accounts) {
     if (operations.length === 0) return true;
     await Account.bulkWrite(operations, { ordered: false });
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
-
-module.exports = {
-  saveAccount,
-  saveAccounts,
-};

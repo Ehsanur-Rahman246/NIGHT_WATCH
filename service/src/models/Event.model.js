@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const eventSchema = new mongoose.Schema(
   {
@@ -11,9 +11,9 @@ const eventSchema = new mongoose.Schema(
     status: { type: Number },
     response: { type: mongoose.Schema.Types.Mixed },
   },
-  { versionKey: false, strict: false, collection: 'events' }
+  { versionKey: false, strict: false, collection: 'events' },
 );
 
 eventSchema.index({ session_id: 1, seq: 1 }, { unique: true });
 
-module.exports = mongoose.models.Event || mongoose.model('Event', eventSchema);
+export default mongoose.models.Event || mongoose.model('Event', eventSchema);

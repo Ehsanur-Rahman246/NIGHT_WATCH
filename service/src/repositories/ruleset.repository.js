@@ -1,7 +1,7 @@
-const { isDatabaseReady } = require('../config/database');
-const Ruleset = require('../models/Ruleset.model');
+import { isDatabaseReady } from '../config/database.js';
+import Ruleset from '../models/Ruleset.model.js';
 
-async function saveRuleset(sessionId, rawRuleset, compiledResult, active = true) {
+export async function saveRuleset(sessionId, rawRuleset, compiledResult, active = true) {
   if (!isDatabaseReady()) return false;
   try {
     await Ruleset.create({
@@ -13,11 +13,7 @@ async function saveRuleset(sessionId, rawRuleset, compiledResult, active = true)
       applied_at: new Date(),
     });
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 }
-
-module.exports = {
-  saveRuleset,
-};

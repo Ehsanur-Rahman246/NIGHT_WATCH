@@ -1,12 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createRequire } from 'node:module';
 import request from 'supertest';
 import eventFactory from '../helpers/eventFactory.js';
 
-const nodeRequire = createRequire(import.meta.url);
-const decisionService = nodeRequire('../../src/services/decision.service.js');
-const rulesetService = nodeRequire('../../src/services/ruleset.service.js');
+vi.mock('../../src/services/decision.service.js', () => ({
+  processEventInSequence: vi.fn(),
+}));
+vi.mock('../../src/services/ruleset.service.js', () => ({
+  compileAndPrepareRuleset: vi.fn(),
+  compileRuleset: vi.fn(),
+  applyCompiledRuleset: vi.fn(),
+}));
 
+import * as decisionService from '../../src/services/decision.service.js';
+import * as rulesetService from '../../src/services/ruleset.service.js';
 import app from '../../src/app.js';
 import { resetSequencingState } from '../../src/services/sequencing.service.js';
 
@@ -31,12 +37,13 @@ function moneyResponse(session, ev) {
 }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   resetSequencingState();
-  decisionService.processEventInSequence = vi.fn(async (session, ev) => [
+  decisionService.processEventInSequence.mockImplementation(async (session, ev) => [
     200,
     moneyResponse(session, ev),
   ]);
-  rulesetService.compileAndPrepareRuleset = vi.fn(async (raw) => ({
+  rulesetService.compileAndPrepareRuleset.mockImplementation(async (raw) => ({
     ok: true,
     ruleset: { version: raw.version, default: raw.default, rules: [] },
     errors: [],
@@ -70,7 +77,7 @@ describe('idempotency', () => {
     expect(first.status).toBe(200);
 
     await postEvent(
-      eventFactory.rulesUpdate({ session_id: 'S-IDEM-RULES', seq: 3 })
+      eventFactory.rulesUpdate({ session_id: 'S-IDEM-RULES', seq: 3 }),
     ).expect(200);
 
     const duplicate = await postEvent(transfer);
@@ -83,12 +90,12 @@ describe('idempotency', () => {
     await postEvent(eventFactory.sessionStart({ session_id: 'S-IDEM-MISMATCH' })).expect(200);
 
     const first = await postEvent(
-      eventFactory.transfer({ session_id: 'S-IDEM-MISMATCH', seq: 2, amount: 1000 })
+      eventFactory.transfer({ session_id: 'S-IDEM-MISMATCH', seq: 2, amount: 1000 }),
     );
     expect(first.status).toBe(200);
 
     const conflicting = await postEvent(
-      eventFactory.transfer({ session_id: 'S-IDEM-MISMATCH', seq: 2, amount: 2000 })
+      eventFactory.transfer({ session_id: 'S-IDEM-MISMATCH', seq: 2, amount: 2000 }),
     );
     expect(conflicting.status).toBe(409);
     expect(conflicting.body).toEqual({ error: 'PAYLOAD_MISMATCH' });

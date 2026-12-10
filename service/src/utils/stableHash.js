@@ -1,6 +1,6 @@
-const crypto = require('crypto');
+import crypto from 'node:crypto';
 
-function canonicalize(value) {
+export function canonicalize(value) {
   if (value === null || typeof value !== 'object') {
     return value;
   }
@@ -16,16 +16,10 @@ function canonicalize(value) {
   return ordered;
 }
 
-function canonicalStringify(value) {
+export function canonicalStringify(value) {
   return JSON.stringify(canonicalize(value));
 }
 
-function stableHash(value) {
+export function stableHash(value) {
   return crypto.createHash('sha256').update(canonicalStringify(value)).digest('hex');
 }
-
-module.exports = {
-  canonicalize,
-  canonicalStringify,
-  stableHash,
-};
